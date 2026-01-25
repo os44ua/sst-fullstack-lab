@@ -1,7 +1,7 @@
 import { db } from './db/index';
 import { users } from './db/schema';
 
-export const handler = async () => {
+export const handler = async (event: any) => {
   try {
     // 1. Извлекаем имя из тела запроса (body)
     const body = JSON.parse(event.body || '{}');
