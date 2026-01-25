@@ -1,9 +1,10 @@
 import { db } from './db/index';
-import { users } from './db/schema';
+import { user } from './db/schema'; // Changed from users to user
 import { eq } from 'drizzle-orm';
 
 export const handler = async (event: any) => {
   try {
+    // id is now a string (UUID) from the new schema
     const userId = event.pathParameters.id;
     const body = JSON.parse(event.body || '{}');
     const newName = body.name;
@@ -15,10 +16,14 @@ export const handler = async (event: any) => {
       };
     }
 
+    // Update user in the new 'user' table
     const updatedUser = await db
-      .update(users)
-      .set({ name: newName })
-      .where(eq(users.id, parseInt(userId)))
+      .update(user) // Changed from users
+      .set({
+        name: newName,
+        updatedAt: new Date(), // Keeping updatedAt timestamp current
+      })
+      .where(eq(user.id, userId)) // No parseInt needed for text ID
       .returning();
 
     return {
@@ -30,6 +35,13 @@ export const handler = async (event: any) => {
       }),
     };
   } catch (error) {
-    return { statusCode: 500, body: JSON.stringify({ error: String(error) }) };
+    console.error('Update error:', error);
+    return {
+      statusCode: 500,
+      body: JSON.stringify({
+        message: 'Failed to update user',
+        error: String(error),
+      }),
+    };
   }
 };

@@ -1,24 +1,27 @@
 import { db } from './db/index';
-import { users } from './db/schema';
-import { migrate } from 'drizzle-orm/postgres-js/migrator';
+import { user } from './db/schema'; // Changed from users to user
+import { eq } from 'drizzle-orm';
 
-export async function handler() {
+export const handler = async (event: any) => {
+  // id is now a string (UUID), no need for parseInt
+  const userId = event.pathParameters.id;
+
   try {
-    // 1. Пытаемся получить данные
-    const result = await db.select().from(users);
+    await db.delete(user).where(eq(user.id, userId));
 
     return {
       statusCode: 200,
-      body: JSON.stringify(result),
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ message: `User ${userId} deleted successfully` }),
     };
   } catch (error: any) {
-    // 2. Если таблицы нет (ошибка), возвращаем описание, что делать дальше
+    console.error('Delete error:', error);
     return {
       statusCode: 500,
       body: JSON.stringify({
-        message: 'База еще не готова или таблицы не существует',
+        message: 'Failed to delete user',
         error: error.message,
       }),
     };
   }
-}
+};

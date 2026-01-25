@@ -1,17 +1,21 @@
 import { db } from './db/index';
-import { users } from './db/schema';
+import { user } from './db/schema'; // Мы изменили с users на user
 
 export const handler = async (event: any) => {
   try {
-    // 1. Извлекаем имя из тела запроса (body)
     const body = JSON.parse(event.body || '{}');
     const nameToInsert = body.name || 'Anonymous';
 
-    // 2. Вставляем РЕАЛЬНОЕ имя
     const newUser = await db
-      .insert(users)
+      .insert(user)
       .values({
+        // Используем встроенную функцию Node.js, она не требует импортов
+        id: crypto.randomUUID(),
         name: nameToInsert,
+        email: `${nameToInsert.toLowerCase().replace(/\s+/g, '')}@example.com`,
+        emailVerified: false,
+        createdAt: new Date(),
+        updatedAt: new Date(),
       })
       .returning();
 
