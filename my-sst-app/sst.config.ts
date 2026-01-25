@@ -103,6 +103,7 @@ export default $config({
     api.route('GET /users', 'functions/users.handler');
     api.route('GET /migrate', 'functions/migrate.handler');
     api.route('POST /users', 'functions/create-user.handler');
+    api.route('DELETE /users/{id}', 'functions/delete-user.handler');
 
     // Создаем компонент для Next.js
     /*const site = new sst.aws.Nextjs('MyWeb', {
