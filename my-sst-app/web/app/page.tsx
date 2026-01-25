@@ -48,6 +48,20 @@ export default function Home() {
     }
   };
 
+  const deleteUser = async (id: number) => {
+    await fetch(`${apiUrl}/users/${id}`, { method: 'DELETE' });
+    fetchUsers(); // Перезагружаем список
+  };
+
+  const editUser = async (id: number, oldName: string) => {
+    const name = prompt('New name:', oldName);
+    if (!name || name === oldName) return;
+    await fetch(`${apiUrl}/users/${id}`, {
+      method: 'PATCH',
+      body: JSON.stringify({ name }),
+    });
+    fetchUsers();
+  };
   return (
     <main className="min-h-screen bg-slate-50 p-4 md:p-8 font-sans">
       <div className="max-w-md mx-auto bg-white rounded-2xl shadow-sm border border-emerald-100 overflow-hidden">
@@ -94,12 +108,31 @@ export default function Home() {
               {allUsers.map((u) => (
                 <li
                   key={u.id}
-                  className="flex items-center p-3 bg-emerald-50 rounded-xl border border-emerald-100 text-emerald-900 font-medium"
+                  className="flex items-center justify-between p-3 bg-emerald-50 rounded-xl border border-emerald-100"
                 >
-                  <div className="w-8 h-8 rounded-full bg-emerald-200 flex items-center justify-center mr-3 text-emerald-700 text-xs">
-                    {u.name?.[0]?.toUpperCase() || '?'}
+                  {/*  Аватарка и Имя */}
+                  <div className="flex items-center text-emerald-900 font-medium">
+                    <div className="w-8 h-8 rounded-full bg-emerald-200 flex items-center justify-center mr-3 text-emerald-700 text-xs">
+                      {u.name?.[0]?.toUpperCase() || '?'}
+                    </div>
+                    {u.name || 'Unnamed User'}
                   </div>
-                  {u.name || 'Unnamed User'}
+
+                  {/* Кнопки управления */}
+                  <div className="flex gap-3">
+                    <button
+                      onClick={() => editUser(u.id, u.name || '')}
+                      className="text-emerald-600 hover:text-emerald-800 text-xs font-bold uppercase transition-colors"
+                    >
+                      Edit
+                    </button>
+                    <button
+                      onClick={() => deleteUser(u.id)}
+                      className="text-red-400 hover:text-red-600 text-xs font-bold uppercase transition-colors"
+                    >
+                      Del
+                    </button>
+                  </div>
                 </li>
               ))}
             </ul>
