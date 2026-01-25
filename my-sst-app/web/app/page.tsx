@@ -1,7 +1,6 @@
+export const dynamic = 'force-dynamic';
 import { db } from '../db/index';
 import { users } from '../db/schema';
-
-export const dynamic = 'force-dynamic';
 
 export default async function Home() {
   const allUsers = await db.select().from(users);
