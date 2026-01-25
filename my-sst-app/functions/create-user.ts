@@ -3,17 +3,21 @@ import { users } from './db/schema';
 
 export const handler = async () => {
   try {
-    // Для простоты обучения мы пока создадим пользователя с фиксированным именем
-    // Позже мы научимся брать имя из тела запроса (body)
+    // 1. Извлекаем имя из тела запроса (body)
+    const body = JSON.parse(event.body || '{}');
+    const nameToInsert = body.name || 'Anonymous';
+
+    // 2. Вставляем РЕАЛЬНОЕ имя
     const newUser = await db
       .insert(users)
       .values({
-        name: 'Olga Pro Developer',
+        name: nameToInsert,
       })
-      .returning(); // Команда .returning() просит базу вернуть нам созданную запись
+      .returning();
 
     return {
       statusCode: 200,
+      headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         message: 'User created successfully!',
         user: newUser[0],

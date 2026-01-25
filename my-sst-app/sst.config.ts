@@ -82,6 +82,7 @@ export default $config({
     });
 
     const api = new sst.aws.ApiGatewayV2('api', {
+      cors: true, // Разрешаем запросы со всех доменов (включая Vercel)
       transform: {
         route: {
           handler: {
@@ -101,7 +102,7 @@ export default $config({
     api.route('GET /', 'functions/hello.handler');
     api.route('GET /users', 'functions/users.handler');
     api.route('GET /migrate', 'functions/migrate.handler');
-    api.route('POST /create', 'functions/create-user.handler');
+    api.route('POST /users', 'functions/create-user.handler');
 
     // Создаем компонент для Next.js
     /*const site = new sst.aws.Nextjs('MyWeb', {
