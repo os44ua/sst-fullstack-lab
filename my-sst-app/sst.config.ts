@@ -1,0 +1,172 @@
+export default $config({
+  app(input) {
+    return {
+      name: 'my-sst-app',
+      removal: input?.stage === 'production' ? 'retain' : 'remove',
+      home: 'aws',
+    };
+  },
+  async run() {
+    // VPC без NAT
+    const vpc = new sst.aws.Vpc('MyVpc');
+
+    // Security Group для PostgreSQL
+    /*const dbSecurityGroup = new aws.ec2.SecurityGroup(
+      'MyDatabaseSecurityGroup',
+      {
+        vpcId: vpc.id,
+        description: 'Allow PostgreSQL access',
+        ingress: [
+          {
+            protocol: 'tcp',
+            fromPort: 5432,
+            toPort: 5432,
+            cidrBlocks: ['0.0.0.0/0'], // Разрешаем доступ отовсюду
+          },
+        ],
+        egress: [
+          {
+            protocol: '-1',
+            fromPort: 0,
+            toPort: 0,
+            cidrBlocks: ['0.0.0.0/0'],
+          },
+        ],
+      }
+    );
+*/
+    const dbSecurityGroup = new aws.ec2.SecurityGroup(
+      'MyDatabaseSecurityGroup',
+      {
+        vpcId: vpc.id,
+        description: 'Allow PostgreSQL access',
+        ingress: [
+          {
+            // Это правило разрешает доступ отовсюду (для внешнего мира)
+            protocol: 'tcp',
+            fromPort: 5432,
+            toPort: 5432,
+            cidrBlocks: ['0.0.0.0/0'],
+          },
+          {
+            // А это правило разрешает доступ ВСЕМУ внутри этой VPC (для наших функций)
+            protocol: '-1',
+            fromPort: 0,
+            toPort: 0,
+            self: true,
+          },
+        ],
+        egress: [
+          {
+            protocol: '-1',
+            fromPort: 0,
+            toPort: 0,
+            cidrBlocks: ['0.0.0.0/0'],
+          },
+        ],
+      }
+    );
+    // База данных БЕЗ proxy
+    const database = new sst.aws.Postgres('MyDatabase', {
+      version: '16.3',
+      vpc,
+      // УБРАЛИ proxy: true
+      transform: {
+        instance: {
+          instanceClass: 'db.t4g.micro', // Free Tier
+          // publiclyAccessible: true,
+          backupRetentionPeriod: 0,
+          vpcSecurityGroupIds: [dbSecurityGroup.id],
+        },
+      },
+    });
+
+    const api = new sst.aws.ApiGatewayV2('api', {
+      transform: {
+        route: {
+          handler: {
+            memory: '512 MB',
+            timeout: '30 seconds',
+            link: [database],
+            // Вместо сложной настройки vpc: { id, subnets },
+            // мы просто передаем vpc целиком.
+            // SST сам разберется с названиями ключей внутри.
+            vpc: vpc,
+            copyFiles: [{ from: 'drizzle', to: 'drizzle' }],
+          },
+        },
+      },
+    });
+
+    api.route('GET /', 'functions/hello.handler');
+    api.route('GET /users', 'functions/users.handler');
+    api.route('GET /migrate', 'functions/migrate.handler');
+    api.route('POST /create', 'functions/create-user.handler');
+
+    // Создаем компонент для Next.js
+    /*const site = new sst.aws.Nextjs('MyWeb', {
+      path: 'web', // Путь к папке, которую мы только что создали
+      link: [database], // Магия SST: даем фронтенду прямой доступ к базе данных
+      openNext: {
+        features: {
+          imageOptimization: false, // Это у нас уже было
+        },
+        // Добавляем вот это, чтобы Windows не ломалась на установке зависимостей:
+        install: {
+          packages: [],
+        },
+      },
+    });
+*/
+    /*const site = new sst.aws.Nextjs('MyWeb', {
+      path: 'web',
+      link: [database],
+      vpc,
+      // Включаем этот флаг, чтобы SST использовал более старый,
+      // но стабильный для Windows метод сборки
+      transform: {
+        server: {
+          handler: {
+            architecture: 'x86_64', // Иногда ARM на Windows глючит при сборке
+          },
+        },
+      },
+      openNext: {
+        features: {
+          imageOptimization: false,
+        },
+        // ПОЛНОСТЬЮ вырезаем попытки установки доп. пакетов
+        install: {
+          packages: [],
+        },
+      },
+    });*/
+    /*const site = new sst.aws.Nextjs('MyWeb', {
+      path: 'web',
+      link: [database],
+      vpc,
+
+      // 1. ИНСТРУКЦИЯ ДЛЯ DOCKER:
+      // Мы указываем путь к "образу" (шаблону системы),
+      // в котором будет происходить сборка.
+      image: 'public.ecr.aws/sam/build-nodejs20.x:latest',
+      architecture: 'arm64', // или "x86_64", если arm64 не подхватит
+      // 2. ЧТО ИМЕННО СОБИРАТЬ:
+      build: {
+        bundle: 'web', // SST возьмет папку web и отправит её в Docker
+      },
+
+      openNext: {
+        features: {
+          imageOptimization: false,
+        },
+      },
+    });
+*/
+    return {
+      apiUrl: api.url,
+      databaseHost: database.host,
+      //siteUrl: site.url, // Добавляем ссылку на сайт в итоговый вывод
+    };
+  },
+});
