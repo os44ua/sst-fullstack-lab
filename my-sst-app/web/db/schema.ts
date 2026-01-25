@@ -10,7 +10,7 @@ import {
 export const user = pgTable('user', {
   id: text('id').primaryKey(),
   name: text('name').notNull(),
-  email: text('email').notNull().unique(),
+  email: text('email').unique(), // Убрали .notNull()
   emailVerified: boolean('emailVerified').notNull(),
   image: text('image'),
   createdAt: timestamp('createdAt').notNull(),

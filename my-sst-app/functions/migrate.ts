@@ -1,8 +1,13 @@
 import { db } from './db/index';
 import { migrate } from 'drizzle-orm/postgres-js/migrator';
+//import { sql } from 'drizzle-orm'; // ЭТОГО НЕ ХВАТАЛО
 
 export async function handler() {
   try {
+    // console.log('Cleaning and migrating...');
+    // ЭТА СТРОКА УДАЛИТ ТАБЛИЦУ user ПЕРЕД ОБНОВЛЕНИЕМ
+    // await db.execute(sql`DROP TABLE IF EXISTS "user" CASCADE`);
+
     console.log('Starting migration...');
     console.log('Current directory:', process.cwd());
     console.log('__dirname:', __dirname);
