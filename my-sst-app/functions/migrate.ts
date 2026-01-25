@@ -1,25 +1,39 @@
 import { db } from './db/index';
 import { migrate } from 'drizzle-orm/postgres-js/migrator';
-//import { sql } from 'drizzle-orm'; // ЭТОГО НЕ ХВАТАЛО
+import { sql } from 'drizzle-orm';
 
 export async function handler() {
   try {
-    // console.log('Cleaning and migrating...');
-    // ЭТА СТРОКА УДАЛИТ ТАБЛИЦУ user ПЕРЕД ОБНОВЛЕНИЕМ
-    // await db.execute(sql`DROP TABLE IF EXISTS "user" CASCADE`);
+    console.log('Starting migration check...');
 
-    console.log('Starting migration...');
-    console.log('Current directory:', process.cwd());
-    console.log('__dirname:', __dirname);
+    /**
+     * РЕЖИМ ОЧИСТКИ (Раскомментировать только при критических ошибках схемы!)
+     * ----------------------------------------------------------------------
+     * await db.execute(sql`DROP TABLE IF EXISTS "user" CASCADE`);
+     * await db.execute(sql`DROP TABLE IF EXISTS "__drizzle_migrations" CASCADE`);
+     * console.log('Database cleared for fresh start.');
+     */
 
-    // В Lambda SST копирует файлы в корень
-    await migrate(db, { migrationsFolder: './drizzle' });
+    // 1. Запуск стандартной миграции
+    // Drizzle сам проверит таблицу __drizzle_migrations и применит только НОВЫЕ файлы
+    await migrate(db, { migrationsFolder: 'drizzle' });
 
-    console.log('Migration successful!');
+    console.log('Migration step finished.');
+
+    // 2. Получаем текущий список колонок для подтверждения успеха
+    const columns = await db.execute(sql`
+      SELECT column_name
+      FROM information_schema.columns
+      WHERE table_name = 'user'
+    `);
 
     return {
       statusCode: 200,
-      body: JSON.stringify({ message: 'Success! Database schema updated.' }),
+      body: JSON.stringify({
+        message: 'Success! Database is up to date.',
+        table: 'user',
+        columns: columns.map((c) => c.column_name), // Возвращаем только имена колонок для краткости
+      }),
     };
   } catch (error: any) {
     console.error('Migration failed:', error);
@@ -27,10 +41,8 @@ export async function handler() {
     return {
       statusCode: 500,
       body: JSON.stringify({
+        message: 'Migration failed',
         error: error.message,
-        stack: error.stack,
-        cwd: process.cwd(),
-        dirname: __dirname,
       }),
     };
   }

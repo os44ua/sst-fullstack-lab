@@ -93,7 +93,7 @@ export default $config({
             // мы просто передаем vpc целиком.
             // SST сам разберется с названиями ключей внутри.
             vpc: vpc,
-            copyFiles: [{ from: 'drizzle', to: 'drizzle' }],
+            copyFiles: [{ from: '/functions/drizzle', to: 'drizzle' }],
           },
         },
       },
