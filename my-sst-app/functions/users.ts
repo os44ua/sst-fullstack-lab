@@ -1,25 +1,22 @@
 import { db } from './db/index';
-import { user } from './db/schema'; // Changed from users to user
-import { eq } from 'drizzle-orm';
+import { user } from './db/schema'; // Единственное число, как в вашей схеме
 
-export const handler = async (event: any) => {
-  // id is now a string (UUID), no need for parseInt
-  const userId = event.pathParameters.id;
-
+export const handler = async () => {
   try {
-    await db.delete(user).where(eq(user.id, userId));
+    // Получаем всех пользователей из новой таблицы 'user'
+    const allUsers = await db.select().from(user);
 
     return {
       statusCode: 200,
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ message: `User ${userId} deleted successfully` }),
+      body: JSON.stringify(allUsers), // Возвращаем массив!
     };
   } catch (error: any) {
-    console.error('Delete error:', error);
+    console.error('Fetch error:', error);
     return {
       statusCode: 500,
       body: JSON.stringify({
-        message: 'Failed to delete user',
+        message: 'Failed to fetch users',
         error: error.message,
       }),
     };
