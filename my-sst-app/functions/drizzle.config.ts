@@ -22,3 +22,16 @@ export default defineConfig({
     ssl: true, // Включаем SSL обратно
   },
 });
+
+/*import { defineConfig } from 'drizzle-kit';
+
+export default defineConfig({
+  dialect: 'postgresql',
+  schema: './db/schema.ts',
+  out: './drizzle',
+  dbCredentials: {
+    // Просто любая строка, чтобы drizzle-kit не ругался на отсутствие SST
+    url: 'postgresql://localhost:5432/placeholder',
+  },
+});
+*/
