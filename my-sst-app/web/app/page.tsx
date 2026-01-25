@@ -1,4 +1,4 @@
-'use client'; // Обязательно добавляем эту строку в самый верх!
+'use client';
 
 import { useEffect, useState } from 'react';
 
@@ -6,40 +6,106 @@ export default function Home() {
   const [allUsers, setAllUsers] = useState<
     { id: number; name: string | null }[]
   >([]);
+  const [newName, setNewName] = useState('');
   const [loading, setLoading] = useState(true);
+  const [issubmitting, setIsSubmitting] = useState(false);
+
+  const apiUrl = process.env.NEXT_PUBLIC_API_URL;
+
+  const fetchUsers = async () => {
+    try {
+      const response = await fetch(`${apiUrl}/users`);
+      const data = await response.json();
+      setAllUsers(data);
+    } catch (e) {
+      console.error('Failed to fetch users:', e);
+    } finally {
+      setLoading(false);
+    }
+  };
 
   useEffect(() => {
-    // Эта функция сработает только в браузере у пользователя
-    const fetchData = async () => {
-      try {
-        // Мы будем запрашивать данные через ваш API URL
-        const response = await fetch(
-          `${process.env.NEXT_PUBLIC_API_URL}/users`
-        );
-        const data = await response.json();
-        setAllUsers(data);
-      } catch (e) {
-        console.error('Failed to fetch users:', e);
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    fetchData();
+    fetchUsers();
   }, []);
 
+  const addUser = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!newName.trim()) return;
+
+    setIsSubmitting(true);
+    try {
+      await fetch(`${apiUrl}/users`, {
+        method: 'POST',
+        body: JSON.stringify({ name: newName }),
+        headers: { 'Content-Type': 'application/json' },
+      });
+      setNewName('');
+      await fetchUsers(); // Обновляем список
+    } catch (e) {
+      console.error('Error adding user:', e);
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
   return (
-    <main style={{ padding: '2rem' }}>
-      <h1>Professional Dashboard</h1>
-      {loading ? (
-        <p>Loading users...</p>
-      ) : (
-        <ul>
-          {allUsers.map((u) => (
-            <li key={u.id}>{u.name || 'Unnamed User'}</li>
-          ))}
-        </ul>
-      )}
+    <main className="min-h-screen bg-slate-50 p-4 md:p-8 font-sans">
+      <div className="max-w-md mx-auto bg-white rounded-2xl shadow-sm border border-emerald-100 overflow-hidden">
+        {/* Шапка */}
+        <div className="bg-emerald-500 p-6 text-white">
+          <h1 className="text-2xl font-bold">Pro Dashboard</h1>
+          <p className="text-emerald-50 text-sm">SST Fullstack Lab</p>
+        </div>
+
+        {/* Форма ввода */}
+        <form onSubmit={addUser} className="p-6 border-b border-emerald-50">
+          <label className="block text-sm font-medium text-slate-600 mb-2">
+            Add New User
+          </label>
+          <div className="flex gap-2">
+            <input
+              type="text"
+              value={newName}
+              onChange={(e) => setNewName(e.target.value)}
+              placeholder="Enter name..."
+              className="flex-1 px-4 py-2 rounded-lg border border-emerald-200 focus:outline-none focus:ring-2 focus:ring-emerald-400 text-slate-700"
+            />
+            <button
+              type="submit"
+              disabled={issubmitting}
+              className="bg-emerald-500 hover:bg-emerald-600 text-white px-4 py-2 rounded-lg font-medium transition-colors disabled:opacity-50"
+            >
+              {issubmitting ? '...' : 'Add'}
+            </button>
+          </div>
+        </form>
+
+        {/* Список пользователей */}
+        <div className="p-6">
+          <h2 className="text-sm font-semibold text-slate-400 uppercase tracking-wider mb-4">
+            Active Users
+          </h2>
+          {loading ? (
+            <div className="flex justify-center py-4 text-emerald-500">
+              Loading...
+            </div>
+          ) : (
+            <ul className="space-y-3">
+              {allUsers.map((u) => (
+                <li
+                  key={u.id}
+                  className="flex items-center p-3 bg-emerald-50 rounded-xl border border-emerald-100 text-emerald-900 font-medium"
+                >
+                  <div className="w-8 h-8 rounded-full bg-emerald-200 flex items-center justify-center mr-3 text-emerald-700 text-xs">
+                    {u.name?.[0]?.toUpperCase() || '?'}
+                  </div>
+                  {u.name || 'Unnamed User'}
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+      </div>
     </main>
   );
 }
