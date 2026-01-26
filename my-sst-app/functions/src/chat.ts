@@ -15,5 +15,5 @@ export const handler = async (event: any) => {
     messages,
   });
 
-  return result.toDataStreamResponse();
+  return result.toTextStreamResponse();
 };

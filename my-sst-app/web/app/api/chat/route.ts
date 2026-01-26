@@ -14,7 +14,7 @@ export async function POST(req: Request) {
       system: 'You are a helpful business assistant for a CRM system.',
     });
 
-    return result.toDataStreamResponse();
+    return result.toTextStreamResponse();
   } catch (error: any) {
     console.error('Chat API error:', error);
     return new Response(
