@@ -24,6 +24,7 @@
     "packages/*"
   ],
   "dependencies": {
+    "better-auth": "^1.4.17",
     "drizzle-kit": "^0.31.8",
     "drizzle-orm": "^0.45.1",
     "postgres": "^3.4.8"

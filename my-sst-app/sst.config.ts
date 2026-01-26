@@ -8,7 +8,8 @@ export default $config({
   },
   async run() {
     // VPC без NAT
-    const vpc = new sst.aws.Vpc('MyVpc');
+    //const vpc = new sst.aws.Vpc('MyVpc');
+    const vpc = new sst.aws.Vpc('MyVpc', { fast: true });
 
     // Security Group для PostgreSQL
     /*const dbSecurityGroup = new aws.ec2.SecurityGroup(
@@ -74,7 +75,7 @@ export default $config({
       transform: {
         instance: {
           instanceClass: 'db.t4g.micro', // Free Tier
-          // publiclyAccessible: true,
+          publiclyAccessible: true, // РАСКОММЕ/НТИТОВАЛА ДЛЯ АВТОРИХАЦИИ
           backupRetentionPeriod: 0,
           vpcSecurityGroupIds: [dbSecurityGroup.id],
         },
@@ -92,7 +93,7 @@ export default $config({
             // Вместо сложной настройки vpc: { id, subnets },
             // мы просто передаем vpc целиком.
             // SST сам разберется с названиями ключей внутри.
-            vpc: vpc,
+            //vpc: vpc,
             copyFiles: [{ from: '/functions/drizzle', to: 'drizzle' }],
           },
         },
@@ -101,10 +102,45 @@ export default $config({
 
     api.route('GET /', 'functions/hello.handler');
     api.route('GET /users', 'functions/users.handler');
-    api.route('GET /migrate', 'functions/migrate.handler');
+    //api.route('GET /migrate', 'functions/migrate.handler');
+    api.route('GET /migrate', {
+      handler: 'functions/migrate.handler',
+      link: [database],
+      vpc: undefined, // Бесплатный интернет (как в auth)
+      memory: '1025 MB', // Удваиваем память, чтобы Drizzle летал
+      timeout: '60 seconds',
+      environment: {
+        DB_HOST: database.host,
+      },
+      copyFiles: [{ from: '/functions/drizzle', to: 'drizzle' }],
+    });
     api.route('POST /users', 'functions/create-user.handler');
     api.route('DELETE /users/{id}', 'functions/delete-user.handler');
     api.route('PATCH /users/{id}', 'functions/update-user.handler');
+    //api.route('ANY /api/auth/{proxy+}', 'functions/auth-handler.handler');
+    api.route('ANY /api/auth/{proxy+}', {
+      handler: 'functions/auth-handler.handler',
+      link: [database],
+      vpc: undefined,
+      timeout: '60 seconds',
+      environment: {
+        // Better-Auth не запустится без секрета (сделай его длинным и случайным)
+        BETTER_AUTH_SECRET: 'LAB_STAGE_SECRET_KEY_FOR_OLGA_2026_PROJECT',
+        // Динамическая ссылка на твое облачное API
+        BETTER_AUTH_URL: api.url + '/api/auth',
+        DB_HOST: database.host,
+      },
+    });
+    api.route('GET /manual-migrate', {
+      handler: 'functions/manual-migrate.handler',
+      link: [database],
+      vpc: vpc, // ВЕРНИТЕ ЭТУ СТРОКУ (вместо undefined)
+      environment: {
+        // Явно заставляем использовать внутренний адрес базы
+        DB_HOST: database.host,
+      },
+      copyFiles: [{ from: '/functions/drizzle', to: 'drizzle' }],
+    });
 
     // Создаем компонент для Next.js
     /*const site = new sst.aws.Nextjs('MyWeb', {

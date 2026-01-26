@@ -21,6 +21,9 @@ export default defineConfig({
     database: Resource.MyDatabase.database,
     ssl: true, // Включаем SSL обратно
   },
+  /*dbCredentials: {
+    url: 'postgres://postgres:password@my-sst-app-lab-mydatabaseinstance-bdouwnxu.c09y4kkcmj7v.us-east-1.rds.amazonaws.com:5432/postgres',
+  },*/
 });
 
 /*import { defineConfig } from 'drizzle-kit';
