@@ -1,8 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-// Импортируем клиент авторизации (убедись, что путь верный, обычно это auth-client.ts)
-import { authClient } from '@/lib/auth-client';
+import { authClient } from '../lib/auth-client';
 
 export default function Home() {
   // Получаем данные о сессии и пользователе
@@ -14,7 +13,7 @@ export default function Home() {
   // Функция для входа через Email
   const signIn = async () => {
     await authClient.signIn.social({
-      provider: 'github', // Или "google", если ты настраивала
+      provider: 'github',
     });
   };
 
