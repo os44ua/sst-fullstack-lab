@@ -139,74 +139,13 @@ export default $config({
     api.route('GET /manual-migrate', {
       handler: 'functions/manual-migrate.handler',
       link: [database],
-      vpc: vpc, // ВЕРНИТЕ ЭТУ СТРОКУ (вместо undefined)
+      vpc: vpc,
       environment: {
-        // Явно заставляем использовать внутренний адрес базы
         DB_HOST: database.host,
       },
       copyFiles: [{ from: '/functions/drizzle', to: 'drizzle' }],
     });
 
-    // Создаем компонент для Next.js
-    /*const site = new sst.aws.Nextjs('MyWeb', {
-      path: 'web', // Путь к папке, которую мы только что создали
-      link: [database], // Магия SST: даем фронтенду прямой доступ к базе данных
-      openNext: {
-        features: {
-          imageOptimization: false, // Это у нас уже было
-        },
-        // Добавляем вот это, чтобы Windows не ломалась на установке зависимостей:
-        install: {
-          packages: [],
-        },
-      },
-    });
-*/
-    /*const site = new sst.aws.Nextjs('MyWeb', {
-      path: 'web',
-      link: [database],
-      vpc,
-      // Включаем этот флаг, чтобы SST использовал более старый,
-      // но стабильный для Windows метод сборки
-      transform: {
-        server: {
-          handler: {
-            architecture: 'x86_64', // Иногда ARM на Windows глючит при сборке
-          },
-        },
-      },
-      openNext: {
-        features: {
-          imageOptimization: false,
-        },
-        // ПОЛНОСТЬЮ вырезаем попытки установки доп. пакетов
-        install: {
-          packages: [],
-        },
-      },
-    });*/
-    /*const site = new sst.aws.Nextjs('MyWeb', {
-      path: 'web',
-      link: [database],
-      vpc,
-
-      // 1. ИНСТРУКЦИЯ ДЛЯ DOCKER:
-      // Мы указываем путь к "образу" (шаблону системы),
-      // в котором будет происходить сборка.
-      image: 'public.ecr.aws/sam/build-nodejs20.x:latest',
-      architecture: 'arm64', // или "x86_64", если arm64 не подхватит
-      // 2. ЧТО ИМЕННО СОБИРАТЬ:
-      build: {
-        bundle: 'web', // SST возьмет папку web и отправит её в Docker
-      },
-
-      openNext: {
-        features: {
-          imageOptimization: false,
-        },
-      },
-    });
-*/
     return {
       apiUrl: api.url,
       databaseHost: database.host,

@@ -41,10 +41,8 @@ export const auth = betterAuth({
       clientSecret:
         process.env.GITHUB_CLIENT_SECRET ||
         'd0a77a425d17a11a359b5061b71a672528cc9f37',
-
-      // ДОБАВЬ REDIRECT URL явно:
       redirectURI:
-        'https://7bscux9m8a.execute-api.us-east-1.amazonaws.com/api/auth/callback/github',
+        'https://sst-fullstack-lab.vercel.app/api/auth/callback/github',
     },
   },
 });
