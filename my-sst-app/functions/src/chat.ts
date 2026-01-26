@@ -7,7 +7,7 @@ export const handler = async (event: any) => {
   const { messages } = JSON.parse(event.body);
 
   const result = await streamText({
-    model: google('models/gemini-1.5-flash-latest'),
+    model: google('gemini-1.5-flash'),
     // @ts-ignore
     apiKey: Resource.GeminiApiKey.value,
     system:
@@ -15,5 +15,5 @@ export const handler = async (event: any) => {
     messages,
   });
 
-  return result.toTextStreamResponse();
+  return result.toDataStreamResponse();
 };

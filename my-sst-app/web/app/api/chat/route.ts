@@ -8,12 +8,13 @@ export async function POST(req: Request) {
     const { messages } = await req.json();
 
     const result = await streamText({
-      model: google('models/gemini-1.5-flash-latest'),
+      // @ts-ignore
+      model: google('gemini-1.5-flash'),
       messages,
       system: 'You are a helpful business assistant for a CRM system.',
     });
 
-    return result.toTextStreamResponse();
+    return result.toDataStreamResponse();
   } catch (error: any) {
     console.error('Chat API error:', error);
     return new Response(
