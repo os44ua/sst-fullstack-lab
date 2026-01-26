@@ -1,3 +1,4 @@
+import { interpolate } from '@pulumi/pulumi';
 export default $config({
   app(input) {
     return {
@@ -128,7 +129,7 @@ export default $config({
         // Better-Auth не запустится без секрета (сделай его длинным и случайным)
         BETTER_AUTH_SECRET: 'LAB_STAGE_SECRET_KEY_FOR_OLGA_2026_PROJECT',
         // Динамическая ссылка на твое облачное API
-        BETTER_AUTH_URL: api.url + '/api/auth',
+        BETTER_AUTH_URL: interpolate`${api.url}/api/auth`,
         DB_HOST: database.host,
       },
     });
