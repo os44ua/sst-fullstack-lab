@@ -1,10 +1,18 @@
 import { auth } from './auth';
 
 export const handler = async (event: any) => {
-  // Определяем, откуда пришел запрос (Vercel или localhost)
-  const origin = event.headers.origin || 'https://sst-fullstack-lab.vercel.app';
+  console.log('=== AUTH HANDLER START ===');
+  console.log('Method:', event.requestContext.http.method);
+  console.log('Path:', event.rawPath);
+  console.log('Query:', event.rawQueryString);
+  console.log('Cookies:', event.headers.cookie);
 
-  // Обработка Preflight запроса (OPTIONS) - РЕШАЕТ ТВОЮ ОШИБКУ CORS
+  const origin =
+    event.headers.origin ||
+    event.headers.Origin ||
+    'https://sst-fullstack-lab.vercel.app';
+
+  // CORS Preflight
   if (event.requestContext.http.method === 'OPTIONS') {
     return {
       statusCode: 204,
@@ -13,7 +21,7 @@ export const handler = async (event: any) => {
         'Access-Control-Allow-Credentials': 'true',
         'Access-Control-Allow-Methods': 'GET, POST, PATCH, DELETE, OPTIONS',
         'Access-Control-Allow-Headers':
-          'Content-Type, Authorization, x-requested-with',
+          'Content-Type, Authorization, Cookie, Set-Cookie',
       },
       body: '',
     };
@@ -21,10 +29,12 @@ export const handler = async (event: any) => {
 
   try {
     const protocol = event.headers['x-forwarded-proto'] || 'https';
-    const host = event.headers['host'];
+    const host = event.headers.host || event.headers.Host;
     const url = `${protocol}://${host}${event.rawPath}${
       event.rawQueryString ? '?' + event.rawQueryString : ''
     }`;
+
+    console.log('📍 URL:', url);
 
     const request = new Request(url, {
       method: event.requestContext.http.method,
@@ -39,7 +49,11 @@ export const handler = async (event: any) => {
     const response = await auth.handler(request);
     const responseHeaders = Object.fromEntries(response.headers.entries());
 
-    // Возвращаем ответ в AWS, добавляя CORS заголовки вручную
+    console.log('✅ Status:', response.status);
+    console.log('Set-Cookie headers:', responseHeaders['set-cookie']);
+
+    const body = await response.text();
+
     return {
       statusCode: response.status,
       headers: {
@@ -47,14 +61,20 @@ export const handler = async (event: any) => {
         'Access-Control-Allow-Origin': origin,
         'Access-Control-Allow-Credentials': 'true',
       },
-      body: await response.text(),
+      body: body,
     };
-  } catch (error) {
-    console.error('AUTH_ERROR:', error);
+  } catch (error: any) {
+    console.error('❌ ERROR:', error);
     return {
       statusCode: 500,
-      headers: { 'Access-Control-Allow-Origin': origin },
-      body: JSON.stringify({ message: 'Internal Error' }),
+      headers: {
+        'Access-Control-Allow-Origin': origin,
+        'Access-Control-Allow-Credentials': 'true',
+      },
+      body: JSON.stringify({
+        message: 'Internal Error',
+        error: error.message,
+      }),
     };
   }
 };

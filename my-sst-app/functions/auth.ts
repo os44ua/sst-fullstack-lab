@@ -8,30 +8,22 @@ export const auth = betterAuth({
     provider: 'pg',
     schema: schema,
   }),
-  secret: process.env.BETTER_AUTH_SECRET || 'VERY_SECRET_STRING_HERE',
+
+  secret:
+    process.env.BETTER_AUTH_SECRET ||
+    'LAB_STAGE_SECRET_KEY_FOR_OLGA_2026_PROJECT',
+
+  baseURL: 'https://7bscux9m8a.execute-api.us-east-1.amazonaws.com/api/auth',
+
   trustedOrigins: [
     'https://sst-fullstack-lab.vercel.app',
     'http://localhost:3000',
   ],
-  advanced: {
-    cookiePrefix: 'better-auth',
-    useSecureCookies: true, // Обязательно для https (Vercel/AWS)
-    skipStateCookieCheck: true,
-  },
+
   socialProviders: {
     github: {
-      clientId: process.env.GITHUB_CLIENT_ID || '',
-      clientSecret: process.env.GITHUB_CLIENT_SECRET || '',
-      // ДОБАВЬ СЮДА:
-      mapUser: (user) => ({ ...user }),
-      disableStateCheck: true, // В некоторых версиях параметр называется так
-      // Или попробуй официальный вариант из документации внутри github:
-      account: {
-        skipStateCookieCheck: true,
-      },
+      clientId: 'Ov23liSMRCYk5fM4fCnn',
+      clientSecret: 'd0a77a425d17a11a359b5061b71a672528cc9f37',
     },
-  },
-  emailAndPassword: {
-    enabled: true,
   },
 });

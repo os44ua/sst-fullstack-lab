@@ -85,9 +85,12 @@ export default $config({
 
     const api = new sst.aws.ApiGatewayV2('api', {
       cors: {
-        allowOrigins: ['https://sst-fullstack-lab.vercel.app'],
-        allowMethods: ['ANY'],
-        allowHeaders: ['*'],
+        allowOrigins: [
+          'https://sst-fullstack-lab.vercel.app',
+          'http://localhost:3000',
+        ],
+        allowMethods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
+        allowHeaders: ['Content-Type', 'Authorization', 'Cookie', 'Set-Cookie'],
         allowCredentials: true,
       },
       transform: {
