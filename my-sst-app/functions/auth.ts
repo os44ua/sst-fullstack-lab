@@ -16,6 +16,7 @@ export const auth = betterAuth({
   advanced: {
     cookiePrefix: 'better-auth',
     useSecureCookies: true, // Обязательно для https (Vercel/AWS)
+    skipStateCookieCheck: true,
   },
   socialProviders: {
     github: {
