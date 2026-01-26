@@ -20,10 +20,31 @@ export const auth = betterAuth({
     'http://localhost:3000',
   ],
 
+  // КРИТИЧНО ДЛЯ CROSS-DOMAIN:
+  session: {
+    cookieCache: {
+      enabled: true,
+      maxAge: 5 * 60, // 5 минут
+    },
+  },
+
+  advanced: {
+    useSecureCookies: process.env.NODE_ENV === 'production',
+    crossSubDomainCookies: {
+      enabled: false, // Отключаем для разных доменов
+    },
+  },
+
   socialProviders: {
     github: {
-      clientId: 'Ov23liSMRCYk5fM4fCnn',
-      clientSecret: 'd0a77a425d17a11a359b5061b71a672528cc9f37',
+      clientId: process.env.GITHUB_CLIENT_ID || 'Ov23liSMRCYk5fM4fCnn',
+      clientSecret:
+        process.env.GITHUB_CLIENT_SECRET ||
+        'd0a77a425d17a11a359b5061b71a672528cc9f37',
+
+      // ДОБАВЬ REDIRECT URL явно:
+      redirectURI:
+        'https://7bscux9m8a.execute-api.us-east-1.amazonaws.com/api/auth/callback/github',
     },
   },
 });
