@@ -13,6 +13,10 @@ export const auth = betterAuth({
     'https://sst-fullstack-lab.vercel.app',
     'http://localhost:3000',
   ],
+  advanced: {
+    cookiePrefix: 'better-auth',
+    useSecureCookies: true, // Обязательно для https (Vercel/AWS)
+  },
   socialProviders: {
     github: {
       clientId: process.env.GITHUB_CLIENT_ID || '',
