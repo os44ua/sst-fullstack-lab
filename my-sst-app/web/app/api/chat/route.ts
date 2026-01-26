@@ -9,7 +9,7 @@ export async function POST(req: Request) {
 
     const result = await streamText({
       // @ts-ignore
-      model: google('gemini-1.5-flash'),
+      model: google('gemini-3-flash-preview'),
       messages,
       system: 'You are a helpful business assistant for a CRM system.',
     });
