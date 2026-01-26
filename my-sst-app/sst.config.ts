@@ -83,17 +83,21 @@ export default $config({
     });
 
     const api = new sst.aws.ApiGatewayV2('api', {
-      cors: true, // Разрешаем запросы со всех доменов (включая Vercel)
+      cors: {
+        allowOrigins: [
+          'https://sst-fullstack-lab.vercel.app',
+          'http://localhost:3000',
+        ],
+        allowMethods: ['GET', 'POST', 'PATCH', 'DELETE', 'PUT', 'OPTIONS'],
+        allowHeaders: ['content-type', 'authorization', 'x-requested-with'],
+        allowCredentials: true, // КРИТИЧНО: без этого куки авторизации не будут приниматься
+      },
       transform: {
         route: {
           handler: {
             memory: '512 MB',
             timeout: '30 seconds',
             link: [database],
-            // Вместо сложной настройки vpc: { id, subnets },
-            // мы просто передаем vpc целиком.
-            // SST сам разберется с названиями ключей внутри.
-            //vpc: vpc,
             copyFiles: [{ from: '/functions/drizzle', to: 'drizzle' }],
           },
         },

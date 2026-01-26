@@ -8,6 +8,10 @@ export const auth = betterAuth({
     provider: 'pg',
     schema: schema,
   }),
+  trustedOrigins: [
+    'https://sst-fullstack-lab.vercel.app',
+    'http://localhost:3000',
+  ],
   emailAndPassword: {
     enabled: true,
   },
