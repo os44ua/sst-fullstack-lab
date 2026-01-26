@@ -1,6 +1,8 @@
 import { streamText } from 'ai';
 import { google } from '@ai-sdk/google';
 
+export const runtime = 'edge';
+
 export async function POST(req: Request) {
   try {
     const { messages } = await req.json();
@@ -8,8 +10,7 @@ export async function POST(req: Request) {
     const result = await streamText({
       model: google('gemini-1.5-flash'),
       messages,
-      system:
-        'You are a helpful business assistant for a CRM system. Help users analyze their customer data and provide insights.',
+      system: 'You are a helpful business assistant for a CRM system.',
     });
 
     return result.toTextStreamResponse();
