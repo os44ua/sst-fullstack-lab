@@ -5,6 +5,10 @@
 
 declare module "sst" {
   export interface Resource {
+    "GeminiApiKey": {
+      "type": "sst.sst.Secret"
+      "value": string
+    }
     "MyDatabase": {
       "database": string
       "host": string

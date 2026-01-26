@@ -83,6 +83,8 @@ export default $config({
       },
     });
 
+    const GeminiApiKey = new sst.Secret('GeminiApiKey');
+
     const api = new sst.aws.ApiGatewayV2('api', {
       cors: {
         allowOrigins: [
@@ -98,13 +100,14 @@ export default $config({
           handler: {
             memory: '512 MB',
             timeout: '30 seconds',
-            link: [database],
+            link: [database, GeminiApiKey],
             copyFiles: [{ from: '/functions/drizzle', to: 'drizzle' }],
           },
         },
       },
     });
 
+    api.route('POST /chat', 'functions/src/chat.handler');
     api.route('GET /', 'functions/hello.handler');
     api.route('GET /users', 'functions/users.handler');
     //api.route('GET /migrate', 'functions/migrate.handler');

@@ -9,6 +9,7 @@
     "lint": "eslint"
   },
   "dependencies": {
+    "ai": "^6.0.50",
     "better-auth": "^1.4.17",
     "drizzle-orm": "^0.45.1",
     "next": "16.1.4",

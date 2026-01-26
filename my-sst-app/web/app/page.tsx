@@ -2,16 +2,22 @@
 
 import { useEffect, useState } from 'react';
 import { authClient } from '../lib/auth-client';
+// @ts-ignore
+import { useChat } from 'ai/react'; // Добавили AI SDK
 
 export default function Home() {
   const { data: session } = authClient.useSession();
-
   const apiUrl = process.env.NEXT_PUBLIC_API_URL;
 
   const [customers, setCustomers] = useState<any[]>([]);
   const [newName, setNewName] = useState('');
   const [editingId, setEditingId] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
+
+  // --- Инициализация AI чата ---
+  const { messages, input, handleInputChange, handleSubmit } = useChat({
+    api: `${apiUrl}/chat`,
+  });
 
   // 1. Загрузка списка клиентов
   const fetchCustomers = async () => {
@@ -64,7 +70,6 @@ export default function Home() {
     await fetchCustomers();
   };
 
-  // 4. Вход/Выход из твоего старого файла
   const signIn = async () =>
     await authClient.signIn.social({ provider: 'github' });
   const signOut = async () => await authClient.signOut();
@@ -74,19 +79,19 @@ export default function Home() {
       <div className="max-w-md mx-auto bg-white rounded-2xl shadow-sm border border-emerald-100 overflow-hidden">
         {/* Шапка профиля */}
         <div className="bg-emerald-500 p-6 text-white text-center">
-          <h1 className="text-2xl font-bold">Pro Dashboard</h1>
+          <h1 className="text-2xl font-bold italic">Pro CRM + AI</h1>
           {session ? (
-            <div className="mt-2">
-              <p className="text-emerald-50">Welcome, {session.user.name}!</p>
+            <div className="mt-2 text-emerald-50 text-sm">
+              Welcome, {session.user.name}!
               <button
                 onClick={signOut}
-                className="mt-2 text-xs bg-white/20 hover:bg-white/30 px-3 py-1 rounded"
+                className="ml-2 underline opacity-70 hover:opacity-100"
               >
                 Logout
               </button>
             </div>
           ) : (
-            <p className="text-emerald-50">
+            <p className="text-emerald-50 text-sm">
               Please sign in to manage customers
             </p>
           )}
@@ -94,11 +99,11 @@ export default function Home() {
 
         {session ? (
           <div className="p-6">
-            <h2 className="text-sm font-semibold text-slate-400 uppercase tracking-wider mb-4">
+            <h2 className="text-[10px] font-bold text-slate-400 uppercase tracking-[0.2em] mb-4">
               Customer Management
             </h2>
 
-            {/* Форма добавления/редактирования */}
+            {/* Форма CRUD */}
             <div className="flex gap-2 mb-6">
               <input
                 value={newName}
@@ -121,7 +126,7 @@ export default function Home() {
                     setEditingId(null);
                     setNewName('');
                   }}
-                  className="text-slate-400 text-xs"
+                  className="text-slate-400 text-xs px-1"
                 >
                   Cancel
                 </button>
@@ -129,7 +134,7 @@ export default function Home() {
             </div>
 
             {/* Список клиентов */}
-            <div className="space-y-3">
+            <div className="space-y-3 mb-8">
               {customers.map((c) => (
                 <div
                   key={c.id}
@@ -137,7 +142,9 @@ export default function Home() {
                 >
                   <div>
                     <div className="font-medium text-slate-700">{c.name}</div>
-                    <div className="text-xs text-slate-400">{c.email}</div>
+                    <div className="text-[10px] text-slate-400 font-mono uppercase">
+                      {c.email}
+                    </div>
                   </div>
                   <div className="flex gap-1">
                     <button
@@ -159,17 +166,63 @@ export default function Home() {
                 </div>
               ))}
               {customers.length === 0 && (
-                <p className="text-center text-slate-400 text-sm py-4 italic">
-                  No customers in database
+                <p className="text-center text-slate-300 text-xs py-4 italic">
+                  Database is empty
                 </p>
               )}
+            </div>
+
+            {/* --- НОВАЯ СЕКЦИЯ: AI Assistant --- */}
+            <div className="border-t border-slate-100 pt-6 mt-6">
+              <h3 className="text-[10px] font-bold text-slate-400 uppercase tracking-[0.2em] mb-4 flex items-center gap-2">
+                <span className="w-2 h-2 bg-emerald-500 rounded-full animate-pulse"></span>
+                AI Business Agent
+              </h3>
+
+              <div className="bg-slate-900 rounded-xl p-4 h-52 overflow-y-auto mb-4 text-xs flex flex-col gap-3 shadow-inner">
+                {messages.length === 0 && (
+                  <p className="text-slate-500 italic text-center mt-10">
+                    Ask Gemini anything about your business...
+                  </p>
+                )}
+                {messages.map((m) => (
+                  <div
+                    key={m.id}
+                    className={`max-w-[90%] rounded-lg p-2 ${
+                      m.role === 'user'
+                        ? 'bg-emerald-600 text-white self-end rounded-br-none'
+                        : 'bg-slate-800 text-slate-200 self-start rounded-bl-none'
+                    }`}
+                  >
+                    <div className="text-[8px] opacity-40 mb-1 font-bold uppercase">
+                      {m.role === 'user' ? 'Me' : 'Gemini'}
+                    </div>
+                    {m.content}
+                  </div>
+                ))}
+              </div>
+
+              <form onSubmit={handleSubmit} className="flex gap-2">
+                <input
+                  value={input}
+                  onChange={handleInputChange}
+                  placeholder="Type your question..."
+                  className="flex-1 bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-slate-900 outline-none transition-all"
+                />
+                <button
+                  type="submit"
+                  className="bg-slate-900 text-white px-4 py-2 rounded-lg text-sm font-bold hover:bg-black transition-colors"
+                >
+                  Ask
+                </button>
+              </form>
             </div>
           </div>
         ) : (
           <div className="p-10 text-center">
             <button
               onClick={signIn}
-              className="bg-emerald-500 hover:bg-emerald-600 text-white px-6 py-3 rounded-xl font-bold transition-all shadow-lg shadow-emerald-200"
+              className="bg-emerald-500 hover:bg-emerald-600 text-white px-8 py-3 rounded-xl font-bold transition-all shadow-lg shadow-emerald-200"
             >
               Sign in with GitHub
             </button>
