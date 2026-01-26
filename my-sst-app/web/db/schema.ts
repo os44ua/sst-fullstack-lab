@@ -57,3 +57,11 @@ export const verification = pgTable('verification', {
   createdAt: timestamp('createdAt'),
   updatedAt: timestamp('updatedAt'),
 });
+
+export const customer = pgTable('customer', {
+  id: text('id').primaryKey(),
+  name: text('name').notNull(),
+  email: text('email').notNull().unique(),
+  description: text('description'),
+  createdAt: timestamp('created_at').notNull().defaultNow(),
+});

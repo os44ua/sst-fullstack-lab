@@ -8,6 +8,13 @@
       "when": 1769368548745,
       "tag": "0000_mixed_tarantula",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1769455122313,
+      "tag": "0001_productive_outlaw_kid",
+      "breakpoints": true
     }
   ]
 }

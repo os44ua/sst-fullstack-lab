@@ -146,6 +146,20 @@ export default $config({
       copyFiles: [{ from: '/functions/drizzle', to: 'drizzle' }],
     });
 
+    // --- Маршруты для таблицы Customer (CRUD) ---
+
+    // 1. Получение всех клиентов
+    api.route('GET /customers', 'functions/get-customers.handler');
+
+    // 2. Создание нового клиента
+    api.route('POST /customers', 'functions/create-customer.handler');
+
+    // 3. Удаление клиента по ID
+    api.route('DELETE /customers/{id}', 'functions/delete-customer.handler');
+
+    // 4. Обновление данных клиента по ID
+    api.route('PATCH /customers/{id}', 'functions/update-customer.handler');
+
     return {
       apiUrl: api.url,
       databaseHost: database.host,
