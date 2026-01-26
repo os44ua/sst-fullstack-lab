@@ -13,6 +13,12 @@ export const auth = betterAuth({
     'https://sst-fullstack-lab.vercel.app',
     'http://localhost:3000',
   ],
+  socialProviders: {
+    github: {
+      clientId: process.env.GITHUB_CLIENT_ID || '',
+      clientSecret: process.env.GITHUB_CLIENT_SECRET || '',
+    },
+  },
   emailAndPassword: {
     enabled: true,
   },

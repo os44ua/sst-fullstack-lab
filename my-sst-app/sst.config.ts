@@ -124,12 +124,11 @@ export default $config({
       handler: 'functions/auth-handler.handler',
       link: [database],
       vpc: undefined,
-      timeout: '60 seconds',
       environment: {
-        // Better-Auth не запустится без секрета (сделай его длинным и случайным)
         BETTER_AUTH_SECRET: 'LAB_STAGE_SECRET_KEY_FOR_OLGA_2026_PROJECT',
-        // Динамическая ссылка на твое облачное API
         BETTER_AUTH_URL: interpolate`${api.url}/api/auth`,
+        GITHUB_CLIENT_ID: 'Ov23liSMRCYk5fM4fCnn',
+        GITHUB_CLIENT_SECRET: 'd0a77a425d17a11a359b5061b71a672528cc9f37',
         DB_HOST: database.host,
       },
     });
