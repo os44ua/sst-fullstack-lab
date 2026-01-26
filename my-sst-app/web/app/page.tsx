@@ -16,7 +16,7 @@ export default function Home() {
 
   // --- Инициализация AI чата ---
   const { messages, input, handleInputChange, handleSubmit } = useChat({
-    api: `${apiUrl}/chat`,
+    api: '/api/chat',
   });
 
   // 1. Загрузка списка клиентов
