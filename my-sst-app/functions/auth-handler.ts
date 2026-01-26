@@ -27,9 +27,13 @@ export const handler = async (event: any) => {
     // 4. Превращаем Web Response обратно в формат, понятный AWS Lambda
     return {
       statusCode: response.status,
-      headers: Object.fromEntries(response.headers.entries()),
-      'Access-Control-Allow-Origin': 'https://sst-fullstack-lab.vercel.app',
-      'Access-Control-Allow-Credentials': 'true',
+      headers: {
+        ...Object.fromEntries(response.headers.entries()),
+        'Access-Control-Allow-Origin': 'https://sst-fullstack-lab.vercel.app',
+        'Access-Control-Allow-Credentials': 'true',
+        'Access-Control-Allow-Methods': 'GET, POST, PATCH, DELETE, OPTIONS',
+        'Access-Control-Allow-Headers': 'Content-Type, Authorization',
+      },
       body: await response.text(),
     };
   } catch (error) {
