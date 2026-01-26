@@ -22,6 +22,13 @@ export const auth = betterAuth({
     github: {
       clientId: process.env.GITHUB_CLIENT_ID || '',
       clientSecret: process.env.GITHUB_CLIENT_SECRET || '',
+      // ДОБАВЬ СЮДА:
+      mapUser: (user) => ({ ...user }),
+      disableStateCheck: true, // В некоторых версиях параметр называется так
+      // Или попробуй официальный вариант из документации внутри github:
+      account: {
+        skipStateCookieCheck: true,
+      },
     },
   },
   emailAndPassword: {
