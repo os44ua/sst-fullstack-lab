@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { authClient } from '../lib/auth-client';
-// @ts-ignore
+
 import { useChat } from 'ai/react'; // Добавили AI SDK
 
 export default function Home() {
