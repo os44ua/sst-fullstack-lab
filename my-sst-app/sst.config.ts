@@ -88,9 +88,9 @@ export default $config({
           'https://sst-fullstack-lab.vercel.app',
           'http://localhost:3000',
         ],
-        allowMethods: ['GET', 'POST', 'PATCH', 'DELETE', 'PUT', 'OPTIONS'],
-        allowHeaders: ['content-type', 'authorization', 'x-requested-with'],
-        allowCredentials: true, // КРИТИЧНО: без этого куки авторизации не будут приниматься
+        allowMethods: ['ANY'], // Разрешаем все методы
+        allowHeaders: ['*'], // Разрешаем все заголовки
+        allowCredentials: true,
       },
       transform: {
         route: {
