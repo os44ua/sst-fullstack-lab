@@ -8,7 +8,7 @@ export async function POST(req: Request) {
     const { messages } = await req.json();
 
     const result = await streamText({
-      model: google('gemini-1.5-flash'),
+      model: google('models/gemini-1.5-flash-latest'),
       messages,
       system: 'You are a helpful business assistant for a CRM system.',
     });
