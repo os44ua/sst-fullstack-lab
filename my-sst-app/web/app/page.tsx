@@ -3,7 +3,10 @@
 import { useEffect, useState } from 'react';
 import { authClient } from '../lib/auth-client';
 
-import { useChat } from 'ai/react'; // Добавили AI SDK
+type ChatMessage = {
+  role: 'user' | 'assistant';
+  content: string;
+};
 
 export default function Home() {
   const { data: session } = authClient.useSession();
@@ -14,10 +17,10 @@ export default function Home() {
   const [editingId, setEditingId] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
 
-  // --- Инициализация AI чата ---
-  const { messages, input, handleInputChange, handleSubmit } = useChat({
-    api: '/api/chat',
-  });
+  // --- AI CHAT STATE (non-streaming) ---
+  const [messages, setMessages] = useState<ChatMessage[]>([]);
+  const [input, setInput] = useState('');
+  const [aiLoading, setAiLoading] = useState(false);
 
   // 1. Загрузка списка клиентов
   const fetchCustomers = async () => {
@@ -35,7 +38,7 @@ export default function Home() {
     if (session) fetchCustomers();
   }, [session, apiUrl]);
 
-  // 2. Добавление или Обновление (Save)
+  // 2. Добавление / Обновление клиента
   const saveCustomer = async () => {
     if (!newName || !apiUrl) return;
     setIsLoading(true);
@@ -47,7 +50,7 @@ export default function Home() {
     const method = isEdit ? 'PATCH' : 'POST';
 
     await fetch(url, {
-      method: method,
+      method,
       body: JSON.stringify({
         name: newName,
         email: isEdit
@@ -63,11 +66,44 @@ export default function Home() {
     setIsLoading(false);
   };
 
-  // 3. Удаление
+  // 3. Удаление клиента
   const deleteCustomer = async (id: string) => {
     if (!confirm('Are you sure?') || !apiUrl) return;
     await fetch(`${apiUrl}/customers/${id}`, { method: 'DELETE' });
     await fetchCustomers();
+  };
+
+  // --- AI MESSAGE SEND ---
+  const sendMessage = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!input.trim()) return;
+
+    const userMessage = input;
+
+    setMessages((prev) => [...prev, { role: 'user', content: userMessage }]);
+    setInput('');
+    setAiLoading(true);
+
+    try {
+      const res = await fetch('/api/chat', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          messages: [{ role: 'user', content: userMessage }],
+        }),
+      });
+
+      const data = await res.json();
+
+      setMessages((prev) => [
+        ...prev,
+        { role: 'assistant', content: data.text },
+      ]);
+    } catch (err) {
+      console.error('AI error', err);
+    } finally {
+      setAiLoading(false);
+    }
   };
 
   const signIn = async () =>
@@ -77,7 +113,7 @@ export default function Home() {
   return (
     <main className="min-h-screen bg-slate-50 p-4 md:p-8 font-sans">
       <div className="max-w-md mx-auto bg-white rounded-2xl shadow-sm border border-emerald-100 overflow-hidden">
-        {/* Шапка профиля */}
+        {/* Header */}
         <div className="bg-emerald-500 p-6 text-white text-center">
           <h1 className="text-2xl font-bold italic">Pro CRM + AI</h1>
           {session ? (
@@ -99,80 +135,7 @@ export default function Home() {
 
         {session ? (
           <div className="p-6">
-            <h2 className="text-[10px] font-bold text-slate-400 uppercase tracking-[0.2em] mb-4">
-              Customer Management
-            </h2>
-
-            {/* Форма CRUD */}
-            <div className="flex gap-2 mb-6">
-              <input
-                value={newName}
-                onChange={(e) => setNewName(e.target.value)}
-                placeholder={
-                  editingId ? 'Edit name...' : 'New customer name...'
-                }
-                className="flex-1 px-3 py-2 border rounded-lg text-sm focus:ring-2 focus:ring-emerald-500 outline-none"
-              />
-              <button
-                onClick={saveCustomer}
-                disabled={isLoading}
-                className="bg-emerald-500 text-white px-4 py-2 rounded-lg text-sm font-bold hover:bg-emerald-600 disabled:opacity-50 transition-colors"
-              >
-                {isLoading ? '...' : editingId ? 'Save' : 'Add'}
-              </button>
-              {editingId && (
-                <button
-                  onClick={() => {
-                    setEditingId(null);
-                    setNewName('');
-                  }}
-                  className="text-slate-400 text-xs px-1"
-                >
-                  Cancel
-                </button>
-              )}
-            </div>
-
-            {/* Список клиентов */}
-            <div className="space-y-3 mb-8">
-              {customers.map((c) => (
-                <div
-                  key={c.id}
-                  className="flex items-center justify-between p-3 bg-slate-50 rounded-xl border border-slate-100 hover:border-emerald-200 transition-colors"
-                >
-                  <div>
-                    <div className="font-medium text-slate-700">{c.name}</div>
-                    <div className="text-[10px] text-slate-400 font-mono uppercase">
-                      {c.email}
-                    </div>
-                  </div>
-                  <div className="flex gap-1">
-                    <button
-                      onClick={() => {
-                        setEditingId(c.id);
-                        setNewName(c.name);
-                      }}
-                      className="text-emerald-600 hover:bg-emerald-50 px-2 py-1 rounded text-xs font-semibold"
-                    >
-                      Edit
-                    </button>
-                    <button
-                      onClick={() => deleteCustomer(c.id)}
-                      className="text-red-400 hover:bg-red-50 px-2 py-1 rounded text-xs font-semibold"
-                    >
-                      Del
-                    </button>
-                  </div>
-                </div>
-              ))}
-              {customers.length === 0 && (
-                <p className="text-center text-slate-300 text-xs py-4 italic">
-                  Database is empty
-                </p>
-              )}
-            </div>
-
-            {/* --- НОВАЯ СЕКЦИЯ: AI Assistant --- */}
+            {/* --- AI Assistant --- */}
             <div className="border-t border-slate-100 pt-6 mt-6">
               <h3 className="text-[10px] font-bold text-slate-400 uppercase tracking-[0.2em] mb-4 flex items-center gap-2">
                 <span className="w-2 h-2 bg-emerald-500 rounded-full animate-pulse"></span>
@@ -185,9 +148,10 @@ export default function Home() {
                     Ask Gemini anything about your business...
                   </p>
                 )}
-                {messages.map((m) => (
+
+                {messages.map((m, idx) => (
                   <div
-                    key={m.id}
+                    key={idx}
                     className={`max-w-[90%] rounded-lg p-2 ${
                       m.role === 'user'
                         ? 'bg-emerald-600 text-white self-end rounded-br-none'
@@ -200,18 +164,22 @@ export default function Home() {
                     {m.content}
                   </div>
                 ))}
+
+                {aiLoading && (
+                  <p className="text-slate-500 italic">Gemini is thinking…</p>
+                )}
               </div>
 
-              <form onSubmit={handleSubmit} className="flex gap-2">
+              <form onSubmit={sendMessage} className="flex gap-2">
                 <input
                   value={input}
-                  onChange={handleInputChange}
+                  onChange={(e) => setInput(e.target.value)}
                   placeholder="Type your question..."
-                  className="flex-1 bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-slate-900 outline-none transition-all"
+                  className="flex-1 bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-slate-900 outline-none"
                 />
                 <button
                   type="submit"
-                  className="bg-slate-900 text-white px-4 py-2 rounded-lg text-sm font-bold hover:bg-black transition-colors"
+                  className="bg-slate-900 text-white px-4 py-2 rounded-lg text-sm font-bold hover:bg-black"
                 >
                   Ask
                 </button>
@@ -222,7 +190,7 @@ export default function Home() {
           <div className="p-10 text-center">
             <button
               onClick={signIn}
-              className="bg-emerald-500 hover:bg-emerald-600 text-white px-8 py-3 rounded-xl font-bold transition-all shadow-lg shadow-emerald-200"
+              className="bg-emerald-500 hover:bg-emerald-600 text-white px-8 py-3 rounded-xl font-bold"
             >
               Sign in with GitHub
             </button>
