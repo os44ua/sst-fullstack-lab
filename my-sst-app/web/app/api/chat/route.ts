@@ -96,13 +96,24 @@ export async function POST(req: Request) {
     ],
   });
 
-  // ✅ ВАЖНО: вручную извлекаем текст из Gemini 3
+  //  вручную извлекаем текст из Gemini 3
   const text =
     result.responseMessages?.[0]?.content
-      ?.map((part: any) => part.text ?? '')
-      .join('') ?? '';
+      ?.map((part: any) => {
+        if (typeof part === 'string') return part;
+        if (part.text) return part.text;
+        if (part.outputText) return part.outputText;
+        if (part.type === 'output_text' && part.text) return part.text;
+        return '';
+      })
+      .join('')
+      .trim() ?? '';
 
   console.log('FINAL TEXT:', text);
+  console.log(
+    'RAW CONTENT:',
+    JSON.stringify(result.responseMessages?.[0]?.content, null, 2)
+  );
 
   return new Response(JSON.stringify({ text }), {
     headers: { 'Content-Type': 'application/json' },
