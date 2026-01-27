@@ -103,7 +103,7 @@ export async function POST(req: Request) {
     console.log('3. Initializing streamText with model: gemini-1.5-flash');
 
     const result = await streamText({
-      model: google('gemini-1.5-flash'),
+      model: google('gemini-1.5-flash-latest'),
       messages: [
         {
           role: 'system',

@@ -83,7 +83,7 @@ export default function Home() {
     setInput('');
     setAiLoading(true);
 
-    // Добавляем пустое сообщение от AI, которое будем наполнять
+    // Создаем пустое сообщение для AI, которое будем наполнять
     setMessages((prev) => [...prev, { role: 'assistant', content: '' }]);
 
     try {
@@ -96,25 +96,26 @@ export default function Home() {
       });
 
       if (!res.ok) throw new Error('Failed to fetch AI');
-      if (!res.body) return;
 
-      // Читаем поток (ReadableStream)
-      const reader = res.body.getReader();
+      const reader = res.body?.getReader();
       const decoder = new TextDecoder();
-      let done = false;
-      let fullText = '';
 
-      while (!done) {
-        const { value, done: doneReading } = await reader.read();
-        done = doneReading;
-        const chunk = decoder.decode(value);
+      if (!reader) return;
+
+      let fullText = '';
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+
+        // Декодируем кусочек текста (чанк)
+        const chunk = decoder.decode(value, { stream: true });
         fullText += chunk;
 
-        // Обновляем UI на каждом кусочке текста
+        // Обновляем последнее сообщение в массиве
         setMessages((prev) => {
-          const updated = [...prev];
-          updated[updated.length - 1].content = fullText;
-          return updated;
+          const newMsgs = [...prev];
+          newMsgs[newMsgs.length - 1].content = fullText;
+          return newMsgs;
         });
       }
     } catch (err) {
