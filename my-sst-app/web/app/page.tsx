@@ -135,6 +135,80 @@ export default function Home() {
 
         {session ? (
           <div className="p-6">
+            <h2 className="text-[10px] font-bold text-slate-400 uppercase tracking-[0.2em] mb-4">
+              Customer Management
+            </h2>
+
+            {/* Форма CRUD */}
+            <div className="flex gap-2 mb-6">
+              <input
+                value={newName}
+                onChange={(e) => setNewName(e.target.value)}
+                placeholder={
+                  editingId ? 'Edit name...' : 'New customer name...'
+                }
+                className="flex-1 px-3 py-2 border rounded-lg text-sm focus:ring-2 focus:ring-emerald-500 outline-none"
+              />
+              <button
+                onClick={saveCustomer}
+                disabled={isLoading}
+                className="bg-emerald-500 text-white px-4 py-2 rounded-lg text-sm font-bold hover:bg-emerald-600 disabled:opacity-50"
+              >
+                {isLoading ? '...' : editingId ? 'Save' : 'Add'}
+              </button>
+              {editingId && (
+                <button
+                  onClick={() => {
+                    setEditingId(null);
+                    setNewName('');
+                  }}
+                  className="text-slate-400 text-xs px-1"
+                >
+                  Cancel
+                </button>
+              )}
+            </div>
+
+            {/* Список клиентов */}
+            <div className="space-y-3 mb-8">
+              {customers.map((c) => (
+                <div
+                  key={c.id}
+                  className="flex items-center justify-between p-3 bg-slate-50 rounded-xl border"
+                >
+                  <div>
+                    <div className="font-medium text-slate-700">{c.name}</div>
+                    <div className="text-[10px] text-slate-400 font-mono uppercase">
+                      {c.email}
+                    </div>
+                  </div>
+                  <div className="flex gap-1">
+                    <button
+                      onClick={() => {
+                        setEditingId(c.id);
+                        setNewName(c.name);
+                      }}
+                      className="text-emerald-600 text-xs"
+                    >
+                      Edit
+                    </button>
+                    <button
+                      onClick={() => deleteCustomer(c.id)}
+                      className="text-red-400 text-xs"
+                    >
+                      Del
+                    </button>
+                  </div>
+                </div>
+              ))}
+
+              {customers.length === 0 && (
+                <p className="text-center text-slate-300 text-xs py-4 italic">
+                  Database is empty
+                </p>
+              )}
+            </div>
+
             {/* --- AI Assistant --- */}
             <div className="border-t border-slate-100 pt-6 mt-6">
               <h3 className="text-[10px] font-bold text-slate-400 uppercase tracking-[0.2em] mb-4 flex items-center gap-2">

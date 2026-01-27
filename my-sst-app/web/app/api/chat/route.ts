@@ -36,14 +36,24 @@ import { generateText } from 'ai';
 export async function POST(req: Request) {
   const { messages } = await req.json();
 
-  const model = google('models/gemini-3-flash-preview');
-
   const result = await generateText({
-    model,
-    messages,
+    model: google('gemini-3-flash-preview'),
+    messages: [
+      {
+        role: 'user',
+        content:
+          'You are a professional CRM assistant. Answer concisely and professionally.',
+      },
+      ...messages,
+    ],
   });
 
-  return new Response(JSON.stringify({ text: result.text }), {
-    headers: { 'Content-Type': 'application/json' },
-  });
+  return new Response(
+    JSON.stringify({
+      text: result.outputText,
+    }),
+    {
+      headers: { 'Content-Type': 'application/json' },
+    }
+  );
 }
