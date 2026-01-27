@@ -79,10 +79,12 @@ export default function Home() {
     if (!input.trim()) return;
 
     const userMessage = input;
-
     setMessages((prev) => [...prev, { role: 'user', content: userMessage }]);
     setInput('');
     setAiLoading(true);
+
+    // Добавляем пустое сообщение от AI, которое будем наполнять
+    setMessages((prev) => [...prev, { role: 'assistant', content: '' }]);
 
     try {
       const res = await fetch('/api/chat', {
@@ -93,18 +95,35 @@ export default function Home() {
         }),
       });
 
-      const data = await res.json();
+      if (!res.ok) throw new Error('Failed to fetch AI');
+      if (!res.body) return;
 
-      setMessages((prev) => [
-        ...prev,
-        { role: 'assistant', content: data.text },
-      ]);
+      // Читаем поток (ReadableStream)
+      const reader = res.body.getReader();
+      const decoder = new TextDecoder();
+      let done = false;
+      let fullText = '';
+
+      while (!done) {
+        const { value, done: doneReading } = await reader.read();
+        done = doneReading;
+        const chunk = decoder.decode(value);
+        fullText += chunk;
+
+        // Обновляем UI на каждом кусочке текста
+        setMessages((prev) => {
+          const updated = [...prev];
+          updated[updated.length - 1].content = fullText;
+          return updated;
+        });
+      }
     } catch (err) {
       console.error('AI error', err);
     } finally {
       setAiLoading(false);
     }
   };
+  //---------------------------------
 
   const signIn = async () =>
     await authClient.signIn.social({ provider: 'github' });

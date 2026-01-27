@@ -103,7 +103,7 @@ export async function POST(req: Request) {
     console.log('3. Initializing streamText with model: gemini-1.5-flash');
 
     const result = await streamText({
-      model: google('gemini-1.5-flash'), // Если снова будет 404, попробуй поменять на 'gemini-3-flash-preview'
+      model: google('gemini-1.5-flash'),
       messages: [
         {
           role: 'system',
@@ -112,25 +112,13 @@ export async function POST(req: Request) {
         },
         ...messages,
       ],
-      // Добавляем колбэки для логирования событий стрима
-      onFinish({ text, usage, finishReason }) {
-        console.log('--- [STREAM FINISHED] ---');
-        console.log('Final Text length:', text.length);
-        console.log('Finish Reason:', finishReason);
-        console.log('Tokens used:', usage);
-      },
     });
 
     console.log(
       '4. Stream initialized successfully, returning toDataStreamResponse'
     );
-
-    return result.toDataStreamResponse({
-      // Дополнительные заголовки, если нужно отладить CORS или кэширование
-      headers: {
-        'x-ai-model': 'gemini-1.5-flash',
-      },
-    });
+    // Используем этот метод — он более универсален для разных версий SDK
+    return result.toTextStreamResponse();
   } catch (error: any) {
     console.error('--- [CRITICAL ERROR] ---');
     console.error('Error message:', error.message);
