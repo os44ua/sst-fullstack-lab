@@ -1,4 +1,4 @@
-import { streamText } from 'ai';
+/*mport { streamText } from 'ai';
 import { google } from '@ai-sdk/google';
 
 export const runtime = 'edge';
@@ -28,4 +28,22 @@ export async function POST(req: Request) {
       }
     );
   }
+}*/
+
+import { google } from '@ai-sdk/google';
+import { generateText } from 'ai';
+
+export async function POST(req: Request) {
+  const { messages } = await req.json();
+
+  const model = google('models/gemini-3-flash-preview');
+
+  const result = await generateText({
+    model,
+    messages,
+  });
+
+  return new Response(JSON.stringify({ text: result.text }), {
+    headers: { 'Content-Type': 'application/json' },
+  });
 }
