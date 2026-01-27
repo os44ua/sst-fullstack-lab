@@ -29,7 +29,7 @@ export async function POST(req: Request) {
     );
   }
 }*/
-
+/*
 import { google } from '@ai-sdk/google';
 import { generateText } from 'ai';
 
@@ -75,4 +75,36 @@ export async function POST(req: Request) {
       headers: { 'Content-Type': 'application/json' },
     }
   );
+}
+*/
+
+import { google } from '@ai-sdk/google';
+import { generateText } from 'ai';
+
+export async function POST(req: Request) {
+  const { messages } = await req.json();
+
+  const result = await generateText({
+    model: google('gemini-3-flash-preview'),
+    messages: [
+      {
+        role: 'user',
+        content:
+          'You are a professional CRM assistant. Answer concisely and professionally.',
+      },
+      ...messages,
+    ],
+  });
+
+  // ✅ ВАЖНО: вручную извлекаем текст из Gemini 3
+  const text =
+    result.responseMessages?.[0]?.content
+      ?.map((part: any) => part.text ?? '')
+      .join('') ?? '';
+
+  console.log('FINAL TEXT:', text);
+
+  return new Response(JSON.stringify({ text }), {
+    headers: { 'Content-Type': 'application/json' },
+  });
 }
