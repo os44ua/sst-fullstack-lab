@@ -1,14 +1,13 @@
 import { google } from '@ai-sdk/google';
-import { streamText } from 'ai';
+import { generateText } from 'ai';
 // @ts-ignore
 import { Resource } from 'sst/resource';
 
 export const handler = async (event: any) => {
   const { messages } = JSON.parse(event.body);
 
-  const result = await streamText({
-    // @ts-ignore
-    model: google('gemini-3-flash-preview'),
+  const result = await generateText({
+    model: google('models/gemini-3-flash-preview'),
     // @ts-ignore
     apiKey: Resource.GeminiApiKey.value,
     system:
@@ -16,5 +15,13 @@ export const handler = async (event: any) => {
     messages,
   });
 
-  return result.toTextStreamResponse();
+  return {
+    statusCode: 200,
+    headers: {
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({
+      text: result.text,
+    }),
+  };
 };
